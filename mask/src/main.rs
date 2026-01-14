@@ -11,7 +11,6 @@ fn main() {
     let cli_app = App::new(crate_name!())
         .setting(AppSettings::AllowNegativeNumbers)
         .setting(AppSettings::SubcommandRequired)
-        .setting(AppSettings::ColoredHelp)
         .version(crate_version!())
         .arg(custom_maskfile_path_arg())
         .arg(introspect_arg());
@@ -113,7 +112,6 @@ fn build_subcommands<'a>(mut cli_app: App<'a>, subcommands: &'a Vec<Command>) ->
     for c in subcommands {
         let mut subcmd = SubCommand::with_name(&c.name)
             .about(c.description.as_ref())
-            .setting(AppSettings::ColoredHelp)
             .setting(AppSettings::AllowNegativeNumbers);
         if !c.subcommands.is_empty() {
             subcmd = build_subcommands(subcmd, &c.subcommands);
