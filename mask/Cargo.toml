@@ -20,6 +20,6 @@ version = "2.33"
 features = ["wrap_help"]
 
 [dev-dependencies]
-assert_cmd = "1"                                                        # https://github.com/assert-rs/assert_cmd
+assert_cmd = "2"                                                        # https://github.com/assert-rs/assert_cmd
 assert_fs = "1"                                                         # https://github.com/assert-rs/assert_fs
 predicates = "1"                                                        # https://github.com/assert-rs/predicates-rs
