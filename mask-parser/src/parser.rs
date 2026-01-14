@@ -1,6 +1,6 @@
 use crate::maskfile::*;
 use pulldown_cmark::Event::{Code, End, Html, Start, Text};
-use pulldown_cmark::{Options, Parser, Tag};
+use pulldown_cmark::{CodeBlockKind, Options, Parser, Tag};
 
 pub fn parse(maskfile_contents: String) -> Maskfile {
     let parser = create_markdown_parser(&maskfile_contents);
@@ -26,8 +26,9 @@ pub fn parse(maskfile_contents: String) -> Maskfile {
                         current_command = Command::new(heading_level as u8);
                     }
                     #[cfg(not(windows))]
-                    Tag::CodeBlock(lang_code) => {
-                        if lang_code.to_string() != "powershell"
+                    Tag::CodeBlock(code_block) => {
+                        if let CodeBlockKind::Fenced(lang_code) = code_block
+                            && lang_code.to_string() != "powershell"
                             && lang_code.to_string() != "batch"
                             && lang_code.to_string() != "cmd"
                             && let Some(s) = &mut current_command.script
@@ -65,8 +66,9 @@ pub fn parse(maskfile_contents: String) -> Maskfile {
                     current_command.description = text.clone();
                 }
                 #[cfg(not(windows))]
-                Tag::CodeBlock(lang_code) => {
-                    if lang_code.to_string() != "powershell"
+                Tag::CodeBlock(block_code) => {
+                    if let CodeBlockKind::Fenced(lang_code) = block_code
+                        && lang_code.to_string() != "powershell"
                         && lang_code.to_string() != "batch"
                         && lang_code.to_string() != "cmd"
                         && let Some(s) = &mut current_command.script
