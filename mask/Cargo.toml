@@ -17,7 +17,7 @@ mask-parser = { path = "../mask-parser", version = "0.2" }
 
 [dependencies.clap]                                                     # https://github.com/clap-rs/clap
 version = "3"
-features = ["wrap_help", "unstable-doc"]
+features = ["wrap_help", "unstable-doc", "deprecated"]
 
 [dev-dependencies]
 assert_cmd = "2"                                                        # https://github.com/assert-rs/assert_cmd

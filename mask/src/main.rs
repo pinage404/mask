@@ -1,6 +1,6 @@
 mod executor;
 mod loader;
-use clap::{App, Arg, ArgMatches, SubCommand, crate_name, crate_version};
+use clap::{Arg, ArgMatches, crate_name, crate_version};
 use colored::*;
 use executor::execute_command;
 use mask_parser::maskfile::Command;
@@ -8,7 +8,7 @@ use std::env;
 use std::path::Path;
 
 fn main() {
-    let cli_app = App::new(crate_name!())
+    let cli_app = clap::Command::new(crate_name!())
         .allow_negative_numbers(true)
         .subcommand_required(true)
         .version(crate_version!())
@@ -93,24 +93,27 @@ fn custom_maskfile_path_arg<'a>() -> Arg<'a> {
     // This is needed to prevent clap from complaining about the custom flag check
     // within find_maskfile(). It should be removed once clap 3.x is released.
     // See https://github.com/clap-rs/clap/issues/748
-    Arg::with_name("maskfile")
+    Arg::new("maskfile")
         .help("Path to a different maskfile you want to use")
         .long("maskfile")
         .takes_value(true)
-        .multiple(false)
+        .multiple_values(false)
 }
 
 /// Print out the maskfile structure in json
 fn introspect_arg<'a>() -> Arg<'a> {
-    Arg::with_name("introspect")
+    Arg::new("introspect")
         .help("Print out the maskfile command structure in json")
         .long("introspect")
-        .multiple(false)
+        .multiple_values(false)
 }
 
-fn build_subcommands<'a>(mut cli_app: App<'a>, subcommands: &'a Vec<Command>) -> App<'a> {
+fn build_subcommands<'a>(
+    mut cli_app: clap::Command<'a>,
+    subcommands: &'a Vec<Command>,
+) -> clap::Command<'a> {
     for c in subcommands {
-        let mut subcmd = SubCommand::with_name(&c.name)
+        let mut subcmd = clap::Command::new(&c.name)
             .about(c.description.as_ref())
             .allow_negative_numbers(true);
         if !c.subcommands.is_empty() {
@@ -123,23 +126,23 @@ fn build_subcommands<'a>(mut cli_app: App<'a>, subcommands: &'a Vec<Command>) ->
 
         // Add all positional arguments
         for a in &c.required_args {
-            let arg = Arg::with_name(&*a.name).required(true);
+            let arg = Arg::new(&*a.name).required(true);
             subcmd = subcmd.arg(arg);
         }
 
         // Add all optional arguments
         for o in &c.optional_args {
-            let arg = Arg::with_name(&*o.name);
+            let arg = Arg::new(&*o.name);
             subcmd = subcmd.arg(arg);
         }
 
         // Add all named flags
         for f in &c.named_flags {
-            let mut arg = Arg::with_name(&*f.name)
+            let mut arg = Arg::new(&*f.name)
                 .help(&*f.description)
                 .long(&f.long)
                 .takes_value(f.takes_value)
-                .multiple(f.multiple)
+                .multiple_values(f.multiple)
                 .required(f.required);
             if let Some(short) = f.short {
                 arg = arg.clone().short(short);
@@ -174,14 +177,14 @@ fn find_command(matches: &ArgMatches, subcommands: &Vec<Command>) -> Option<Comm
 fn get_command_options(mut cmd: Command, matches: &ArgMatches) -> Command {
     // Check all required args
     for arg in &mut cmd.required_args {
-        arg.val = matches.value_of(arg.name.clone()).unwrap().to_string();
+        arg.val = matches.get_one::<String>(&arg.name).unwrap().to_string();
     }
 
     // Check optional args
     for opt_arg in &mut cmd.optional_args {
         opt_arg.val = matches
-            .value_of(opt_arg.name.clone())
-            .unwrap_or("")
+            .get_one::<String>(&opt_arg.name)
+            .unwrap_or(&"".to_string())
             .to_string();
     }
 
@@ -190,8 +193,8 @@ fn get_command_options(mut cmd: Command, matches: &ArgMatches) -> Command {
         flag.val = if flag.takes_value {
             // Extract the value
             let raw_value = matches
-                .value_of(flag.name.clone())
-                .unwrap_or("")
+                .get_one::<String>(&flag.name)
+                .unwrap_or(&"".to_string())
                 .to_string();
 
             if !flag.choices.is_empty()
@@ -224,6 +227,7 @@ fn get_command_options(mut cmd: Command, matches: &ArgMatches) -> Command {
             // Check if the boolean flag is present and set to "true".
             // It's a string since it's set as an environment variable.
             if matches.is_present(flag.name.clone()) {
+                //  if matches.get_flag(&flag.name.clone()) {
                 "true"
             } else {
                 ""
