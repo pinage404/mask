@@ -1,5 +1,5 @@
 use crate::maskfile::*;
-use pulldown_cmark::Event::{Code, End, InlineHtml, Start, Text};
+use pulldown_cmark::Event::{Code, End, Html, Start, Text};
 use pulldown_cmark::{Options, Parser, Tag};
 
 pub fn parse(maskfile_contents: String) -> Maskfile {
@@ -14,7 +14,7 @@ pub fn parse(maskfile_contents: String) -> Maskfile {
         match event {
             Start(tag) => {
                 match tag {
-                    Tag::Header(heading_level) => {
+                    Tag::Heading(heading_level) => {
                         // Add the last command before starting a new one.
                         // Don't add commands for level 1 heading blocks (the title).
                         if heading_level > 1 {
@@ -54,7 +54,7 @@ pub fn parse(maskfile_contents: String) -> Maskfile {
                 text = "".to_string();
             }
             End(tag) => match tag {
-                Tag::Header(_) => {
+                Tag::Heading(_) => {
                     let (name, required_args, optional_args) =
                         parse_command_name_required_and_optional_args(text.clone());
                     current_command.name = name;
@@ -148,7 +148,7 @@ pub fn parse(maskfile_contents: String) -> Maskfile {
                     };
                 }
             }
-            InlineHtml(html) => {
+            Html(html) => {
                 text += html.as_ref();
             }
             Code(inline_code) => {
