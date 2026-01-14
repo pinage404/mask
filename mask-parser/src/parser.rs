@@ -1,6 +1,6 @@
 use crate::maskfile::*;
 use pulldown_cmark::Event::{Code, End, Html, Start, Text};
-use pulldown_cmark::{CodeBlockKind, Options, Parser, Tag};
+use pulldown_cmark::{CodeBlockKind, HeadingLevel, Options, Parser, Tag};
 
 pub fn parse(maskfile_contents: String) -> Maskfile {
     let parser = create_markdown_parser(&maskfile_contents);
@@ -14,12 +14,12 @@ pub fn parse(maskfile_contents: String) -> Maskfile {
         match event {
             Start(tag) => {
                 match tag {
-                    Tag::Heading(heading_level) => {
+                    Tag::Heading(heading_level, _, _) => {
                         // Add the last command before starting a new one.
                         // Don't add commands for level 1 heading blocks (the title).
-                        if heading_level > 1 {
+                        if heading_level > HeadingLevel::H1 {
                             commands.push(current_command.build());
-                        } else if heading_level == 1 && !commands.is_empty() {
+                        } else if heading_level == HeadingLevel::H1 && !commands.is_empty() {
                             // Found another level 1 heading block, so quit parsing.
                             break;
                         }
@@ -55,7 +55,7 @@ pub fn parse(maskfile_contents: String) -> Maskfile {
                 text = "".to_string();
             }
             End(tag) => match tag {
-                Tag::Heading(_) => {
+                Tag::Heading(..) => {
                     let (name, required_args, optional_args) =
                         parse_command_name_required_and_optional_args(text.clone());
                     current_command.name = name;
@@ -174,7 +174,7 @@ pub fn parse(maskfile_contents: String) -> Maskfile {
     }
 }
 
-fn create_markdown_parser<'a>(maskfile_contents: &'a str) -> Parser<'a> {
+fn create_markdown_parser<'a, 'callback>(maskfile_contents: &'a str) -> Parser<'a, 'callback> {
     // Set up options and parser. Strikethroughs are not part of the CommonMark standard
     // and we therefore must enable it explicitly.
     let mut options = Options::empty();
