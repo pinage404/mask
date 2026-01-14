@@ -68,14 +68,14 @@ echo "subcommand should exist"
 
     #[cfg(not(windows))]
     let predicate =
-        contains("error: 'mask service' requires a subcommand, but one was not provided");
+        contains("error: 'mask service' requires a subcommand but one was not provided");
     #[cfg(windows)]
     let predicate =
-        contains("error: 'mask.exe service' requires a subcommand, but one was not provided");
+        contains("error: 'mask.exe service' requires a subcommand but one was not provided");
     common::run_mask(&maskfile_path)
         .command("service")
         .assert()
-        .code(1)
+        .code(2)
         .stderr(predicate)
         .failure();
 }

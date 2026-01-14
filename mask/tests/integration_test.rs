@@ -64,7 +64,7 @@ mod when_no_maskfile_found_in_current_directory {
             .current_dir("tests")
             .command("nothing")
             .assert()
-            .code(1)
+            .code(2)
             .stderr(contains("error: Found argument 'nothing' which wasn't expected, or isn't valid in this context"))
             .failure();
     }

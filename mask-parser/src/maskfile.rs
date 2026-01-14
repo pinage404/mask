@@ -54,7 +54,7 @@ impl Command {
             self.named_flags.push(NamedFlag {
                 name: "verbose".to_string(),
                 description: "Sets the level of verbosity".to_string(),
-                short: "v".to_string(),
+                short: Some('v'),
                 long: "verbose".to_string(),
                 multiple: false,
                 takes_value: false,
@@ -129,7 +129,7 @@ impl OptionalArg {
 pub struct NamedFlag {
     pub name: String,
     pub description: String,
-    pub short: String,            // v        (used as -v)
+    pub short: Option<char>,      // v        (used as -v)
     pub long: String,             // verbose  (used as --verbose)
     pub multiple: bool,           // Can it have multiple values? (-vvv OR -i one -i two)
     pub takes_value: bool,        // Does it take a value? (-i value)
@@ -146,7 +146,7 @@ impl NamedFlag {
         Self {
             name: "".to_string(),
             description: "".to_string(),
-            short: "".to_string(),
+            short: None,
             long: "".to_string(),
             multiple: false,
             takes_value: false,

@@ -9,7 +9,6 @@ use std::path::Path;
 
 fn main() {
     let cli_app = App::new(crate_name!())
-        .setting(AppSettings::VersionlessSubcommands)
         .setting(AppSettings::AllowNegativeNumbers)
         .setting(AppSettings::SubcommandRequired)
         .setting(AppSettings::ColoredHelp)
@@ -91,7 +90,7 @@ fn is_introspecting() -> bool {
 }
 
 /// Load a maskfile from another directory
-fn custom_maskfile_path_arg<'a, 'b>() -> Arg<'a, 'b> {
+fn custom_maskfile_path_arg<'a>() -> Arg<'a> {
     // This is needed to prevent clap from complaining about the custom flag check
     // within find_maskfile(). It should be removed once clap 3.x is released.
     // See https://github.com/clap-rs/clap/issues/748
@@ -103,17 +102,14 @@ fn custom_maskfile_path_arg<'a, 'b>() -> Arg<'a, 'b> {
 }
 
 /// Print out the maskfile structure in json
-fn introspect_arg<'a, 'b>() -> Arg<'a, 'b> {
+fn introspect_arg<'a>() -> Arg<'a> {
     Arg::with_name("introspect")
         .help("Print out the maskfile command structure in json")
         .long("introspect")
         .multiple(false)
 }
 
-fn build_subcommands<'a, 'b>(
-    mut cli_app: App<'a, 'b>,
-    subcommands: &'a Vec<Command>,
-) -> App<'a, 'b> {
+fn build_subcommands<'a>(mut cli_app: App<'a>, subcommands: &'a Vec<Command>) -> App<'a> {
     for c in subcommands {
         let mut subcmd = SubCommand::with_name(&c.name)
             .about(c.description.as_ref())
@@ -129,25 +125,27 @@ fn build_subcommands<'a, 'b>(
 
         // Add all positional arguments
         for a in &c.required_args {
-            let arg = Arg::with_name(&a.name).required(true);
+            let arg = Arg::with_name(&*a.name).required(true);
             subcmd = subcmd.arg(arg);
         }
 
         // Add all optional arguments
         for o in &c.optional_args {
-            let arg = Arg::with_name(&o.name);
+            let arg = Arg::with_name(&*o.name);
             subcmd = subcmd.arg(arg);
         }
 
         // Add all named flags
         for f in &c.named_flags {
-            let arg = Arg::with_name(&f.name)
-                .help(&f.description)
-                .short(&f.short)
+            let mut arg = Arg::with_name(&*f.name)
+                .help(&*f.description)
                 .long(&f.long)
                 .takes_value(f.takes_value)
                 .multiple(f.multiple)
                 .required(f.required);
+            if let Some(short) = f.short {
+                arg = arg.clone().short(short);
+            }
             subcmd = subcmd.arg(arg);
         }
         cli_app = cli_app.subcommand(subcmd);

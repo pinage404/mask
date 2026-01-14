@@ -132,8 +132,8 @@ pub fn parse(maskfile_contents: String) -> Maskfile {
                                 // Must be a short flag name
                                 else if flag.starts_with("-") {
                                     // Get the single char
-                                    let name = flag.get(1..2).unwrap_or("");
-                                    current_option_flag.short = name.to_string();
+                                    let mut name = flag.chars();
+                                    current_option_flag.short = name.nth(1);
                                 }
                             }
                         }
