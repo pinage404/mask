@@ -7,7 +7,7 @@ repository = "https://github.com/jacobdeichert/mask"
 readme = "../README.md"
 keywords = ["cli", "task", "command", "make", "markdown"]
 categories = ["command-line-interface", "command-line-utilities", "development-tools::build-utils", "parser-implementations"]
-edition = "2018"
+edition = "2024"
 license = "MIT"
 
 [dependencies]

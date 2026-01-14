@@ -6,7 +6,7 @@ authors = ["Jacob Deichert <git@jakedeichert.com>"]
 repository = "https://github.com/jacobdeichert/mask"
 keywords = ["cli", "task", "command", "maskfile", "markdown"]
 categories = ["command-line-interface", "command-line-utilities", "development-tools::build-utils", "parser-implementations"]
-edition = "2018"
+edition = "2024"
 license = "MIT"
 
 [dependencies]
