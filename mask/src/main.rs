@@ -1,6 +1,6 @@
 mod executor;
 mod loader;
-use clap::{App, AppSettings, Arg, ArgMatches, SubCommand, crate_name, crate_version};
+use clap::{App, Arg, ArgMatches, SubCommand, crate_name, crate_version};
 use colored::*;
 use executor::execute_command;
 use mask_parser::maskfile::Command;
@@ -9,8 +9,8 @@ use std::path::Path;
 
 fn main() {
     let cli_app = App::new(crate_name!())
-        .setting(AppSettings::AllowNegativeNumbers)
-        .setting(AppSettings::SubcommandRequired)
+        .allow_negative_numbers(true)
+        .subcommand_required(true)
         .version(crate_version!())
         .arg(custom_maskfile_path_arg())
         .arg(introspect_arg());
@@ -112,12 +112,12 @@ fn build_subcommands<'a>(mut cli_app: App<'a>, subcommands: &'a Vec<Command>) ->
     for c in subcommands {
         let mut subcmd = SubCommand::with_name(&c.name)
             .about(c.description.as_ref())
-            .setting(AppSettings::AllowNegativeNumbers);
+            .allow_negative_numbers(true);
         if !c.subcommands.is_empty() {
             subcmd = build_subcommands(subcmd, &c.subcommands);
             // If this parent command has no script, require a subcommand.
             if c.script.is_none() {
-                subcmd = subcmd.setting(AppSettings::SubcommandRequired);
+                subcmd = subcmd.subcommand_required(true);
             }
         }
 
