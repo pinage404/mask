@@ -42,10 +42,11 @@ impl Command {
 
     pub fn build(mut self) -> Self {
         // Set to None if there is no source and executor
-        if let Some(s) = &mut self.script {
-            if s.source.is_empty() && s.executor.is_empty() {
-                self.script = None;
-            }
+        if let Some(s) = &mut self.script
+            && s.source.is_empty()
+            && s.executor.is_empty()
+        {
+            self.script = None;
         }
 
         // Auto add common flags like verbose for commands that have a script source

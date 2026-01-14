@@ -30,10 +30,9 @@ pub fn parse(maskfile_contents: String) -> Maskfile {
                         if lang_code.to_string() != "powershell"
                             && lang_code.to_string() != "batch"
                             && lang_code.to_string() != "cmd"
+                            && let Some(s) = &mut current_command.script
                         {
-                            if let Some(s) = &mut current_command.script {
-                                s.executor = lang_code.to_string();
-                            }
+                            s.executor = lang_code.to_string();
                         }
                     }
                     #[cfg(windows)]
@@ -70,10 +69,9 @@ pub fn parse(maskfile_contents: String) -> Maskfile {
                     if lang_code.to_string() != "powershell"
                         && lang_code.to_string() != "batch"
                         && lang_code.to_string() != "cmd"
+                        && let Some(s) = &mut current_command.script
                     {
-                        if let Some(s) = &mut current_command.script {
-                            s.source = text.to_string();
-                        }
+                        s.source = text.to_string();
                     }
                 }
                 #[cfg(windows)]
@@ -179,8 +177,7 @@ fn create_markdown_parser<'a>(maskfile_contents: &'a str) -> Parser<'a> {
     // and we therefore must enable it explicitly.
     let mut options = Options::empty();
     options.insert(Options::ENABLE_STRIKETHROUGH);
-    let parser = Parser::new_ext(maskfile_contents, options);
-    parser
+    Parser::new_ext(maskfile_contents, options)
 }
 
 fn treeify_commands(commands: Vec<Command>) -> Vec<Command> {

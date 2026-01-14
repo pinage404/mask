@@ -1,6 +1,6 @@
 mod executor;
 mod loader;
-use clap::{crate_name, crate_version, App, AppSettings, Arg, ArgMatches, SubCommand};
+use clap::{App, AppSettings, Arg, ArgMatches, SubCommand, crate_name, crate_version};
 use colored::*;
 use executor::execute_command;
 use mask_parser::maskfile::Command;
@@ -63,17 +63,17 @@ fn find_maskfile() -> (Result<String, String>, String) {
 
     let maskfile = loader::read_maskfile(maskfile_path);
 
-    if maskfile.is_err() {
-        if let Some(p) = maskfile_path.to_str() {
-            // Check if this is a custom maskfile
-            if p != "./maskfile.md" {
-                // Exit with an error it's not found
-                eprintln!("{} specified maskfile not found", "ERROR:".red());
-                std::process::exit(1);
-            } else {
-                // Just log a warning and let the process continue
-                println!("{} no maskfile.md found", "WARNING:".yellow());
-            }
+    if maskfile.is_err()
+        && let Some(p) = maskfile_path.to_str()
+    {
+        // Check if this is a custom maskfile
+        if p != "./maskfile.md" {
+            // Exit with an error it's not found
+            eprintln!("{} specified maskfile not found", "ERROR:".red());
+            std::process::exit(1);
+        } else {
+            // Just log a warning and let the process continue
+            println!("{} no maskfile.md found", "WARNING:".yellow());
         }
     }
 
@@ -160,14 +160,14 @@ fn find_command(matches: &ArgMatches, subcommands: &Vec<Command>) -> Option<Comm
     let mut command = None;
 
     // The child subcommand that was used
-    if let Some(subcommand_name) = matches.subcommand_name() {
-        if let Some(matches) = matches.subcommand_matches(subcommand_name) {
-            for c in subcommands {
-                if c.name == subcommand_name {
-                    // Check if a subcommand was called, otherwise return this command
-                    command = find_command(matches, &c.subcommands)
-                        .or(Some(c.clone()).map(|c| get_command_options(c, matches)));
-                }
+    if let Some(subcommand_name) = matches.subcommand_name()
+        && let Some(matches) = matches.subcommand_matches(subcommand_name)
+    {
+        for c in subcommands {
+            if c.name == subcommand_name {
+                // Check if a subcommand was called, otherwise return this command
+                command = find_command(matches, &c.subcommands)
+                    .or(Some(c.clone()).map(|c| get_command_options(c, matches)));
             }
         }
     }
