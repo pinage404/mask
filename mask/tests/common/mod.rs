@@ -1,7 +1,7 @@
-use assert_cmd::{crate_name, prelude::*};
+use assert_cmd::Command;
+use assert_cmd::cargo::cargo_bin_cmd;
 use assert_fs::prelude::*;
 use std::path::PathBuf;
-use std::process::Command;
 
 // clippy pretends that this trait and the cli method are not used
 // removing them make the build failing because they are actually used
@@ -38,7 +38,7 @@ pub fn maskfile(content: &str) -> (assert_fs::TempDir, PathBuf) {
 }
 
 pub fn run_mask(maskfile: &PathBuf) -> Command {
-    let mut mask = Command::cargo_bin(crate_name!()).expect("Was not able to find binary");
+    let mut mask = cargo_bin_cmd!();
 
     mask.arg("--maskfile")
         .arg(maskfile)

@@ -1,5 +1,4 @@
 mod common;
-use assert_cmd::prelude::*;
 use predicates::str::contains;
 use serde_json::json;
 

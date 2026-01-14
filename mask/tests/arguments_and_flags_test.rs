@@ -1,5 +1,4 @@
 mod common;
-use assert_cmd::prelude::*;
 use clap::{crate_name, crate_version};
 use colored::*;
 use common::MaskCommandExt;

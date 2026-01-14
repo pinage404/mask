@@ -1,5 +1,4 @@
 mod common;
-use assert_cmd::prelude::*;
 use colored::*;
 use common::MaskCommandExt;
 use predicates::str::contains;
